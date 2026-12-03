@@ -90,6 +90,9 @@
         jj-vine = nixpkgs.legacyPackages.${system}.writeText "jj-vine-drv-path" (
           builtins.unsafeDiscardStringContext packages.${system}.jj-vine.drvPath
         );
+        cargo = nixpkgs.legacyPackages.${system}.writeText "cargo-drv-path" (
+          builtins.unsafeDiscardStringContext packages.${system}.cargo.drvPath
+        );
       });
     };
 }
