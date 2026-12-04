@@ -65,7 +65,8 @@
             platforms = systems;
           };
         };
-      packages = forAllSystems (system:
+      packages = forAllSystems (
+        system:
         let
           pkgs = import nixpkgs {
             inherit system;
@@ -75,7 +76,8 @@
         {
           jj-vine = mkJjVine nixpkgs.legacyPackages.${system} artifacts.${system};
           cargo = pkgs.rust-bin.fromRustupToolchainFile ./rust-toolchain.toml;
-        });
+        }
+      );
 
     in
     {
