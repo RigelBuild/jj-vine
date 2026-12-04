@@ -1,10 +1,16 @@
 {
   description = "jj-vine, installed from the RigelBuild/jj-vine release binaries";
 
-  inputs.nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+  inputs = {
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    rust-overlay = {
+      url = "github:oxalica/rust-overlay";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+  };
 
   outputs =
-    { nixpkgs, ... }:
+    { nixpkgs, rust-overlay, ... }:
     let
       inherit (nixpkgs) lib;
 
@@ -59,10 +65,18 @@
             platforms = systems;
           };
         };
+      packages = forAllSystems (system:
+        let
+          pkgs = import nixpkgs {
+            inherit system;
+            overlays = [ rust-overlay.overlays.default ];
+          };
+        in
+        {
+          jj-vine = mkJjVine nixpkgs.legacyPackages.${system} artifacts.${system};
+          cargo = pkgs.rust-bin.fromRustupToolchainFile ./rust-toolchain.toml;
+        });
 
-      packages = forAllSystems (system: {
-        jj-vine = mkJjVine nixpkgs.legacyPackages.${system} artifacts.${system};
-      });
     in
     {
       inherit packages;
